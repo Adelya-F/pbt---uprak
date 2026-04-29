@@ -1,191 +1,200 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
+using System.IO;
 
 namespace AppUprak
 {
     public class TebakHewanForm : Form
     {
-        private Label lblPetunjuk1, lblPetunjuk2;
+        private Label lblJudul;
+
+        private PictureBox pbHewan;
+
+        private Label lblCiri1;
+        private TextBox txtCiri1;
+
+        private Label lblCiri2;
+        private TextBox txtCiri2;
+
+        private Label lblJawaban;
         private TextBox txtJawaban;
+
+        private Label lblKategori;
         private ComboBox cmbKategori;
+
+        private Button btnBantuan;
+        private Button btnHapus;
+        private Button btnCek;
+
         private Label lblStatus;
-        private PictureBox pictureBoxHewan;
-        private Button btnCek, btnReset, btnNext;
-        private int skor = 0;
-        private int indeksSoal = 0;
-        private List<SoalHewan> daftarSoal;
+
+        private string[] dataNama = { "Singa", "Elang", "Hiu", "Katak" };
+        private string[] dataCiri1 = { "Raja hutan yang gagah.", "Burung pemangsa penglihatan tajam.", "Predator ganas di lautan.", "Hewan amfibi pelompat handal." };
+        private string[] dataCiri2 = { "Memiliki rambut surai lebat.", "Mempunyai sayap lebar & cakar kuat.", "Memiliki sirip tajam di punggung.", "Mengeluarkan suara nyaring saat hujan." };
+        private string[] dataKategori = { "Mamalia", "Burung", "Ikan", "Amfibi" };
+
+        private string[] dataGambar = {
+            @"D:\Downloads\singa.jpg",
+            @"D:\Downloads\elang.png",
+            @"D:\Downloads\hiu.png",
+            @"D:\Downloads\katak.png"
+        };
+
+        private int indexSoalSaatIni = -1;
+        private Random acak = new Random();
 
         public TebakHewanForm()
         {
-            this.Text = "Tebak-Tebakan Nama Hewan";
-            this.Size = new Size(580, 520);
+            RakitTampilan();
+        }
+
+        private void RakitTampilan()
+        {
+            this.Text = "Tebak Hewan v1.0";
+            this.Size = new Size(500, 480);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = Color.WhiteSmoke;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
 
-            InisialisasiSoal();
+            lblJudul = new Label();
+            lblJudul.Text = "TEBAK-TEBAKAN NAMA HEWAN";
+            lblJudul.Font = new Font("Arial", 14, FontStyle.Bold);
+            lblJudul.ForeColor = Color.DarkGreen;
+            lblJudul.AutoSize = true;
+            lblJudul.Location = new Point(80, 20);
+            this.Controls.Add(lblJudul);
 
-            Label judul = new Label() { Text = "TEBAK-TEBAKAN NAMA HEWAN", Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(170, 15), AutoSize = true };
+            pbHewan = new PictureBox();
+            pbHewan.Location = new Point(175, 60);
+            pbHewan.Size = new Size(130, 90);
+            pbHewan.SizeMode = PictureBoxSizeMode.StretchImage;
+            pbHewan.BorderStyle = BorderStyle.FixedSingle;
+            pbHewan.BackColor = Color.DarkGray;
+            this.Controls.Add(pbHewan);
 
-            pictureBoxHewan = new PictureBox()
-            {
-                Location = new Point(30, 50),
-                Size = new Size(180, 150),
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = Color.LightGray,
-                SizeMode = PictureBoxSizeMode.StretchImage
-            };
+            lblCiri1 = new Label { Text = "Petunjuk 1 (Ciri):", Location = new Point(30, 170), AutoSize = true };
+            txtCiri1 = new TextBox { Location = new Point(160, 167), Size = new Size(250, 20), ReadOnly = true, BackColor = Color.LightYellow };
+            this.Controls.Add(lblCiri1);
+            this.Controls.Add(txtCiri1);
 
-            lblPetunjuk1 = new Label() { Location = new Point(230, 60), AutoSize = true };
-            lblPetunjuk2 = new Label() { Location = new Point(230, 100), AutoSize = true };
+            lblCiri2 = new Label { Text = "Petunjuk 2 (Ciri):", Location = new Point(30, 200), AutoSize = true };
+            txtCiri2 = new TextBox { Location = new Point(160, 197), Size = new Size(250, 20), ReadOnly = true, BackColor = Color.LightYellow };
+            this.Controls.Add(lblCiri2);
+            this.Controls.Add(txtCiri2);
 
-            Label lblJawab = new Label() { Text = "Jawaban Anda:", Location = new Point(230, 150), AutoSize = true };
-            txtJawaban = new TextBox() { Location = new Point(330, 147), Width = 160 };
-
-            Label lblKategori = new Label() { Text = "Kategori:", Location = new Point(230, 190), AutoSize = true };
-            cmbKategori = new ComboBox() { Location = new Point(330, 187), Width = 120, DropDownStyle = ComboBoxStyle.DropDownList };
-            cmbKategori.Items.AddRange(new string[] { "Mamalia", "Reptil", "Burung", "Ikan", "Amfibi" });
-            cmbKategori.SelectedIndex = 0;
-
-            lblStatus = new Label() { Text = "STATUS: Menunggu Input...", Location = new Point(230, 240), AutoSize = true, ForeColor = Color.Gray };
-
-            btnCek = new Button() { Text = "Cek Jawaban", Location = new Point(230, 290), Size = new Size(100, 35), BackColor = Color.LightPink };
-            btnReset = new Button() { Text = "Reset", Location = new Point(350, 290), Size = new Size(80, 35), BackColor = Color.LightGray };
-            btnNext = new Button() { Text = "Soal Berikutnya", Location = new Point(290, 340), Size = new Size(130, 35), BackColor = Color.LightBlue, Enabled = false };
-
-            btnCek.Click += BtnCek_Click;
-            btnReset.Click += BtnReset_Click;
-            btnNext.Click += BtnNext_Click;
-
-            TampilkanSoal();
-
-            this.Controls.Add(judul);
-            this.Controls.Add(pictureBoxHewan);
-            this.Controls.Add(lblPetunjuk1);
-            this.Controls.Add(lblPetunjuk2);
-            this.Controls.Add(lblJawab);
+            lblJawaban = new Label { Text = "Jawaban Anda:", Location = new Point(30, 230), AutoSize = true };
+            txtJawaban = new TextBox { Location = new Point(160, 227), Size = new Size(250, 20) };
+            this.Controls.Add(lblJawaban);
             this.Controls.Add(txtJawaban);
+
+            lblKategori = new Label { Text = "Kategori:", Location = new Point(30, 260), AutoSize = true };
+            cmbKategori = new ComboBox();
+            cmbKategori.Location = new Point(160, 257);
+            cmbKategori.Size = new Size(250, 20);
+            cmbKategori.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbKategori.Items.AddRange(new string[] { "-- Pilih Kategori --", "Mamalia", "Burung", "Ikan", "Amfibi", "Reptil" });
+            cmbKategori.SelectedIndex = 0;
             this.Controls.Add(lblKategori);
             this.Controls.Add(cmbKategori);
-            this.Controls.Add(lblStatus);
+
+            btnBantuan = new Button { Text = "🛟 Bantuan", Location = new Point(70, 310), Size = new Size(100, 35), BackColor = Color.LightGray };
+            btnHapus = new Button { Text = "🗑️ Hapus", Location = new Point(190, 310), Size = new Size(100, 35), BackColor = Color.LightGray };
+            btnCek = new Button { Text = "✔️ Cek", Location = new Point(310, 310), Size = new Size(100, 35), BackColor = Color.LightGray };
+
+            btnBantuan.Click += new EventHandler(BtnBantuan_Click);
+            btnHapus.Click += new EventHandler(BtnHapus_Click);
+            btnCek.Click += new EventHandler(BtnCek_Click);
+
+            this.Controls.Add(btnBantuan);
+            this.Controls.Add(btnHapus);
             this.Controls.Add(btnCek);
-            this.Controls.Add(btnReset);
-            this.Controls.Add(btnNext);
+
+            lblStatus = new Label();
+            lblStatus.Text = "STATUS: Klik 'Bantuan' untuk memunculkan gambar!";
+            lblStatus.Font = new Font("Arial", 10, FontStyle.Regular);
+            lblStatus.Location = new Point(30, 370);
+            lblStatus.AutoSize = true;
+            this.Controls.Add(lblStatus);
         }
 
-        private void InisialisasiSoal()
+        private void BtnBantuan_Click(object sender, EventArgs e)
         {
-            daftarSoal = new List<SoalHewan>
-            {
-                new SoalHewan("Raja hutan yang gagah.", "Memiliki rambut surai lebat.", "singa", "Mamalia", @"D:\Downloads\singa.jpg"),
-                new SoalHewan("Hewan berkantung, suka melompat.", "Hidup di Australia.", "kanguru", "Mamalia", @"D:\Downloads\kanguru.jpeg"),
-                new SoalHewan("Leher sangat panjang.", "Bercorak totol-totol.", "jerapah", "Mamalia", @"D:\Downloads\jerapah.jpg"),
-                new SoalHewan("Hewan air bertubuh besar.", "Menyemburkan air.", "paus", "Mamalia", @"D:\Downloads\paus.jpg")
-            };
-        }
+            indexSoalSaatIni = acak.Next(0, dataNama.Length);
 
-        private void TampilkanSoal()
-        {
-            var soal = daftarSoal[indeksSoal];
-            lblPetunjuk1.Text = $"Petunjuk 1: {soal.Petunjuk1}";
-            lblPetunjuk2.Text = $"Petunjuk 2: {soal.Petunjuk2}";
+            txtCiri1.Text = dataCiri1[indexSoalSaatIni];
+            txtCiri2.Text = dataCiri2[indexSoalSaatIni];
+
             txtJawaban.Clear();
             cmbKategori.SelectedIndex = 0;
-            lblStatus.Text = "STATUS: Menunggu Input...";
-            lblStatus.ForeColor = Color.Gray;
-            btnCek.Enabled = true;
-            btnNext.Enabled = false;
 
-            if (File.Exists(soal.ImagePath))
+            if (File.Exists(dataGambar[indexSoalSaatIni]))
             {
                 try
                 {
-                    pictureBoxHewan.Image = Image.FromFile(soal.ImagePath);
+                    pbHewan.Image = Image.FromFile(dataGambar[indexSoalSaatIni]);
                 }
                 catch
                 {
-                    pictureBoxHewan.Image = null;
-                    pictureBoxHewan.BackColor = Color.LightGray;
+                    pbHewan.Image = null;
+                    pbHewan.BackColor = Color.DarkGray;
                 }
             }
             else
             {
-                pictureBoxHewan.Image = null;
-                pictureBoxHewan.BackColor = Color.LightGray;
+                pbHewan.Image = null;
+                pbHewan.BackColor = Color.DarkGray;
             }
+
+            lblStatus.Text = "STATUS: Silakan tebak nama hewan di atas!";
+            lblStatus.ForeColor = Color.Blue;
         }
 
         private void BtnCek_Click(object sender, EventArgs e)
         {
-            string jawaban = txtJawaban.Text.Trim().ToLower();
-            string kategori = cmbKategori.SelectedItem.ToString();
-            var soal = daftarSoal[indeksSoal];
-
-            if (jawaban == soal.Jawaban && kategori == soal.Kategori)
+            if (indexSoalSaatIni == -1)
             {
-                skor += 10;
-                lblStatus.Text = $"✅ BENAR! +10 poin (Skor: {skor})";
-                lblStatus.ForeColor = Color.Green;
-                btnCek.Enabled = false;
-                btnNext.Enabled = true;
+                MessageBox.Show("Klik tombol 'Bantuan' dulu buat memunculkan ciri-cirinya!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else if (jawaban == soal.Jawaban)
+
+            if (string.IsNullOrWhiteSpace(txtJawaban.Text) || cmbKategori.SelectedIndex == 0)
             {
-                lblStatus.Text = $"⚠️ Kategori salah. Jawaban benar, tapi kategori keliru. (Skor: {skor})";
-                lblStatus.ForeColor = Color.Orange;
-                btnCek.Enabled = false;
-                btnNext.Enabled = true;
+                MessageBox.Show("Isi jawaban dan pilih kategorinya dulu ya!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string jawabanUser = txtJawaban.Text.Trim().ToLower();
+            string jawabanAsli = dataNama[indexSoalSaatIni].ToLower();
+
+            string kategoriUser = cmbKategori.SelectedItem.ToString();
+            string kategoriAsli = dataKategori[indexSoalSaatIni];
+
+            if (jawabanUser == jawabanAsli && kategoriUser == kategoriAsli)
+            {
+                lblStatus.Text = "STATUS: BENAR SEKALI! Itu adalah " + dataNama[indexSoalSaatIni].ToUpper();
+                lblStatus.ForeColor = Color.Green;
+                MessageBox.Show("Wow, tebakanmu jenius!", "Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
-                lblStatus.Text = $"❌ SALAH! Jawaban: {soal.Jawaban} ({soal.Kategori}). Skor tetap {skor}";
+                lblStatus.Text = "STATUS: Yaaah salah, periksa lagi tebakan & kategorinya!";
                 lblStatus.ForeColor = Color.Red;
-                btnCek.Enabled = false;
-                btnNext.Enabled = true;
             }
         }
 
-        private void BtnReset_Click(object sender, EventArgs e)
+        private void BtnHapus_Click(object sender, EventArgs e)
         {
+            indexSoalSaatIni = -1;
+            pbHewan.Image = null;
+            pbHewan.BackColor = Color.DarkGray;
+            txtCiri1.Clear();
+            txtCiri2.Clear();
             txtJawaban.Clear();
             cmbKategori.SelectedIndex = 0;
-            lblStatus.Text = "STATUS: Menunggu Input...";
-            lblStatus.ForeColor = Color.Gray;
-            btnCek.Enabled = true;
-        }
 
-        private void BtnNext_Click(object sender, EventArgs e)
-        {
-            indeksSoal++;
-            if (indeksSoal < daftarSoal.Count)
-            {
-                TampilkanSoal();
-            }
-            else
-            {
-                MessageBox.Show($"Permainan selesai! Skor akhir Anda: {skor}", "Game Over");
-                this.Close();
-            }
-        }
-    }
-
-    public class SoalHewan
-    {
-        public string Petunjuk1 { get; set; }
-        public string Petunjuk2 { get; set; }
-        public string Jawaban { get; set; }
-        public string Kategori { get; set; }
-        public string ImagePath { get; set; }
-
-        public SoalHewan(string p1, string p2, string jawab, string kat, string imgPath)
-        {
-            Petunjuk1 = p1;
-            Petunjuk2 = p2;
-            Jawaban = jawab;
-            Kategori = kat;
-            ImagePath = imgPath;
+            lblStatus.Text = "STATUS: Klik 'Bantuan' untuk memunculkan gambar!";
+            lblStatus.ForeColor = Color.Black;
         }
     }
 }

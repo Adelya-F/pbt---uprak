@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -7,185 +6,171 @@ namespace AppUprak
 {
     public class DataSiswaForm : Form
     {
-        private TextBox txtNISN, txtNama, txtTempatLahir, txtAlamat, txtTelepon, txtEmail;
+        private Label lblJudul;
+
+        private Label lblNisn;
+        private TextBox txtNisn;
+
+        private Label lblNama;
+        private TextBox txtNama;
+
+        private Label lblTempatLahir;
+        private TextBox txtTempatLahir;
+
+        private Label lblTanggalLahir;
         private DateTimePicker dtpTanggalLahir;
-        private RadioButton rbLaki, rbPerempuan;
+
+        private Label lblJenisKelamin;
+        private RadioButton rbLaki;
+        private RadioButton rbPerempuan;
+
+        private Label lblAlamat;
+        private TextBox txtAlamat;
+
+        private Label lblNoTelp;
+        private TextBox txtNoTelp;
+
+        private Label lblEmail;
+        private TextBox txtEmail;
+
+        private Button btnSimpan;
+        private Button btnHapus;
+        private Button btnBatal;
+
         private Label lblStatus;
-        private Button btnSimpan, btnHapus, btnBatal;
-        private DataGridView dgvSiswa;
-        private List<Siswa> daftarSiswa = new List<Siswa>();
 
         public DataSiswaForm()
         {
-            this.Text = "Aplikasi Penginputan Data Siswa";
-            this.Size = new Size(800, 600);
+            RakitTampilan();
+        }
+
+        private void RakitTampilan()
+        {
+            this.Text = "Aplikasi Input Data Siswa";
+            this.Size = new Size(480, 420);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.MinimumSize = new Size(700, 500);
+            this.BackColor = Color.WhiteSmoke;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
 
-            Label judul = new Label()
-            {
-                Text = "INPUT DATA SISWA",
-                Font = new Font("Segoe UI", 12, FontStyle.Bold),
-                Location = new Point(12, 9),
-                AutoSize = true
-            };
+            lblJudul = new Label();
+            lblJudul.Text = "INPUT DATA SISWA";
+            lblJudul.Font = new Font("Arial", 14, FontStyle.Bold);
+            lblJudul.ForeColor = Color.DarkGreen;
+            lblJudul.AutoSize = true;
+            lblJudul.Location = new Point(140, 20);
+            this.Controls.Add(lblJudul);
 
-            // Baris 1: NISN
-            Label lblNISN = new Label() { Text = "NISN:", Location = new Point(12, 50), AutoSize = true };
-            txtNISN = new TextBox() { Location = new Point(120, 47), Width = 150 };
+            lblNisn = new Label { Text = "NISN:", Location = new Point(30, 70), AutoSize = true };
+            txtNisn = new TextBox { Location = new Point(160, 67), Size = new Size(250, 20) };
+            this.Controls.Add(lblNisn);
+            this.Controls.Add(txtNisn);
 
-            // Baris 2: Nama
-            Label lblNama = new Label() { Text = "Nama Lengkap:", Location = new Point(12, 90), AutoSize = true };
-            txtNama = new TextBox() { Location = new Point(120, 87), Width = 250 };
+            lblNama = new Label { Text = "Nama Lengkap:", Location = new Point(30, 100), AutoSize = true };
+            txtNama = new TextBox { Location = new Point(160, 97), Size = new Size(250, 20) };
+            this.Controls.Add(lblNama);
+            this.Controls.Add(txtNama);
 
-            // Baris 3: Tempat Lahir
-            Label lblTempat = new Label() { Text = "Tempat Lahir:", Location = new Point(12, 130), AutoSize = true };
-            txtTempatLahir = new TextBox() { Location = new Point(120, 127), Width = 150 };
+            lblTempatLahir = new Label { Text = "Tempat Lahir:", Location = new Point(30, 130), AutoSize = true };
+            txtTempatLahir = new TextBox { Location = new Point(160, 127), Size = new Size(250, 20) };
+            this.Controls.Add(lblTempatLahir);
+            this.Controls.Add(txtTempatLahir);
 
-            // Baris 4: Tanggal Lahir
-            Label lblTanggal = new Label() { Text = "Tanggal Lahir:", Location = new Point(12, 170), AutoSize = true };
-            dtpTanggalLahir = new DateTimePicker() { Location = new Point(120, 167), Width = 130, Format = DateTimePickerFormat.Short };
+            lblTanggalLahir = new Label { Text = "Tanggal Lahir:", Location = new Point(30, 160), AutoSize = true };
+            dtpTanggalLahir = new DateTimePicker { Location = new Point(160, 157), Size = new Size(250, 20), Format = DateTimePickerFormat.Short };
+            this.Controls.Add(lblTanggalLahir);
+            this.Controls.Add(dtpTanggalLahir);
 
-            // Baris 5: Jenis Kelamin
-            Label lblJK = new Label() { Text = "Jenis Kelamin:", Location = new Point(12, 210), AutoSize = true };
-            rbLaki = new RadioButton() { Text = "Laki-laki", Location = new Point(120, 208), AutoSize = true, Checked = true };
-            rbPerempuan = new RadioButton() { Text = "Perempuan", Location = new Point(210, 208), AutoSize = true };
+            lblJenisKelamin = new Label { Text = "Jenis Kelamin:", Location = new Point(30, 190), AutoSize = true };
+            rbLaki = new RadioButton { Text = "Laki-laki", Location = new Point(160, 188), AutoSize = true, Checked = true };
+            rbPerempuan = new RadioButton { Text = "Perempuan", Location = new Point(250, 188), AutoSize = true };
+            this.Controls.Add(lblJenisKelamin);
+            this.Controls.Add(rbLaki);
+            this.Controls.Add(rbPerempuan);
 
-            // Baris 6: Alamat (multiline, lebih lebar)
-            Label lblAlamat = new Label() { Text = "Alamat:", Location = new Point(12, 250), AutoSize = true };
-            txtAlamat = new TextBox() { Location = new Point(120, 247), Width = 400, Height = 60, Multiline = true };
+            lblAlamat = new Label { Text = "Alamat:", Location = new Point(30, 220), AutoSize = true };
+            txtAlamat = new TextBox { Location = new Point(160, 217), Size = new Size(250, 20) };
+            this.Controls.Add(lblAlamat);
+            this.Controls.Add(txtAlamat);
 
-            // Baris 7: No. Telepon
-            Label lblTelp = new Label() { Text = "No. Telepon:", Location = new Point(12, 330), AutoSize = true };
-            txtTelepon = new TextBox() { Location = new Point(120, 327), Width = 130 };
+            lblNoTelp = new Label { Text = "No. Telepon:", Location = new Point(30, 250), AutoSize = true };
+            txtNoTelp = new TextBox { Location = new Point(110, 247), Size = new Size(120, 20) };
 
-            // Baris 8: Email
-            Label lblEmail = new Label() { Text = "Email:", Location = new Point(12, 370), AutoSize = true };
-            txtEmail = new TextBox() { Location = new Point(120, 367), Width = 200 };
+            lblEmail = new Label { Text = "Email:", Location = new Point(240, 250), AutoSize = true };
+            txtEmail = new TextBox { Location = new Point(290, 247), Size = new Size(120, 20) };
 
-            // Status
-            lblStatus = new Label()
-            {
-                Text = "STATUS: Menunggu Input...",
-                Location = new Point(12, 420),
-                AutoSize = true,
-                ForeColor = Color.Gray
-            };
+            this.Controls.Add(lblNoTelp);
+            this.Controls.Add(txtNoTelp);
+            this.Controls.Add(lblEmail);
+            this.Controls.Add(txtEmail);
 
-            // Tombol
-            btnSimpan = new Button() { Text = "Simpan", Location = new Point(12, 460), Size = new Size(80, 35), BackColor = Color.LightGreen };
-            btnHapus = new Button() { Text = "Hapus", Location = new Point(100, 460), Size = new Size(80, 35), BackColor = Color.LightCoral };
-            btnBatal = new Button() { Text = "Batal", Location = new Point(188, 460), Size = new Size(80, 35), BackColor = Color.LightGray };
+            btnSimpan = new Button { Text = "💾 Simpan", Location = new Point(60, 290), Size = new Size(90, 35), BackColor = Color.LightGray };
+            btnHapus = new Button { Text = "🗑️ Hapus", Location = new Point(180, 290), Size = new Size(90, 35), BackColor = Color.LightGray };
+            btnBatal = new Button { Text = "❌ Batal", Location = new Point(300, 290), Size = new Size(90, 35), BackColor = Color.LightGray };
 
-            // DataGridView di bawah tombol, lebar mengikuti form
-            dgvSiswa = new DataGridView()
-            {
-                Location = new Point(12, 510),
-                Size = new Size(this.ClientSize.Width - 24, 150),
-                AllowUserToAddRows = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                ReadOnly = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
-            };
+            btnSimpan.Click += new EventHandler(BtnSimpan_Click);
+            btnHapus.Click += new EventHandler(BtnHapus_Click);
+            btnBatal.Click += new EventHandler(BtnBatal_Click);
 
-            // Event handler
-            btnSimpan.Click += BtnSimpan_Click;
-            btnHapus.Click += BtnHapus_Click;
-            btnBatal.Click += BtnBatal_Click;
-            this.Resize += (s, e) => { dgvSiswa.Width = this.ClientSize.Width - 24; dgvSiswa.Height = this.ClientSize.Height - 540; };
-
-            // Tambahkan kontrol
-            this.Controls.Add(judul);
-            this.Controls.Add(lblNISN); this.Controls.Add(txtNISN);
-            this.Controls.Add(lblNama); this.Controls.Add(txtNama);
-            this.Controls.Add(lblTempat); this.Controls.Add(txtTempatLahir);
-            this.Controls.Add(lblTanggal); this.Controls.Add(dtpTanggalLahir);
-            this.Controls.Add(lblJK); this.Controls.Add(rbLaki); this.Controls.Add(rbPerempuan);
-            this.Controls.Add(lblAlamat); this.Controls.Add(txtAlamat);
-            this.Controls.Add(lblTelp); this.Controls.Add(txtTelepon);
-            this.Controls.Add(lblEmail); this.Controls.Add(txtEmail);
-            this.Controls.Add(lblStatus);
             this.Controls.Add(btnSimpan);
             this.Controls.Add(btnHapus);
             this.Controls.Add(btnBatal);
-            this.Controls.Add(dgvSiswa);
 
-            RefreshDataGridView();
+            lblStatus = new Label();
+            lblStatus.Text = "STATUS: Menunggu Input...";
+            lblStatus.Font = new Font("Arial", 10, FontStyle.Regular);
+            lblStatus.Location = new Point(30, 340);
+            lblStatus.AutoSize = true;
+            this.Controls.Add(lblStatus);
         }
 
         private void BtnSimpan_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtNISN.Text) || string.IsNullOrWhiteSpace(txtNama.Text))
+            if (string.IsNullOrWhiteSpace(txtNisn.Text) || string.IsNullOrWhiteSpace(txtNama.Text))
             {
-                MessageBox.Show("NISN dan Nama Lengkap wajib diisi!", "Validasi");
+                MessageBox.Show("NISN dan Nama Lengkap harus diisi!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            string jk = rbLaki.Checked ? "Laki-laki" : "Perempuan";
-            Siswa baru = new Siswa()
-            {
-                NISN = txtNISN.Text,
-                Nama = txtNama.Text,
-                TempatLahir = txtTempatLahir.Text,
-                TanggalLahir = dtpTanggalLahir.Value,
-                JenisKelamin = jk,
-                Alamat = txtAlamat.Text,
-                Telepon = txtTelepon.Text,
-                Email = txtEmail.Text
-            };
-            daftarSiswa.Add(baru);
-            RefreshDataGridView();
-            lblStatus.Text = $"Data siswa {txtNama.Text} berhasil disimpan.";
+
+            string jenisKelamin = rbLaki.Checked ? "Laki-laki" : "Perempuan";
+
+            string rincianData = "DATA BERHASIL DISIMPAN!\n\n" +
+                                 "--- Rincian Data Siswa ---\n" +
+                                 "NISN\t\t: " + txtNisn.Text + "\n" +
+                                 "Nama\t\t: " + txtNama.Text + "\n" +
+                                 "TTL\t\t: " + txtTempatLahir.Text + ", " + dtpTanggalLahir.Value.ToString("dd/MM/yyyy") + "\n" +
+                                 "Jenis Kelamin\t: " + jenisKelamin + "\n" +
+                                 "Alamat\t\t: " + txtAlamat.Text + "\n" +
+                                 "No. Telepon\t: " + txtNoTelp.Text + "\n" +
+                                 "Email\t\t: " + txtEmail.Text;
+
+            MessageBox.Show(rincianData, "Rekap Data Siswa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            lblStatus.Text = "STATUS: Data berhasil disimpan!";
             lblStatus.ForeColor = Color.Green;
-            BtnBatal_Click(null, null);
         }
 
         private void BtnHapus_Click(object sender, EventArgs e)
         {
-            if (dgvSiswa.SelectedRows.Count > 0)
-            {
-                int index = dgvSiswa.SelectedRows[0].Index;
-                daftarSiswa.RemoveAt(index);
-                RefreshDataGridView();
-                lblStatus.Text = "Data terpilih telah dihapus.";
-                lblStatus.ForeColor = Color.Red;
-            }
-            else
-            {
-                MessageBox.Show("Pilih baris data yang akan dihapus!", "Informasi");
-            }
+            txtNisn.Clear();
+            txtNama.Clear();
+            txtTempatLahir.Clear();
+            dtpTanggalLahir.Value = DateTime.Now;
+            rbLaki.Checked = true;
+            txtAlamat.Clear();
+            txtNoTelp.Clear();
+            txtEmail.Clear();
+
+            lblStatus.Text = "STATUS: Menunggu Input...";
+            lblStatus.ForeColor = Color.Black;
         }
 
         private void BtnBatal_Click(object sender, EventArgs e)
         {
-            txtNISN.Clear();
-            txtNama.Clear();
-            txtTempatLahir.Clear();
-            txtAlamat.Clear();
-            txtTelepon.Clear();
-            txtEmail.Clear();
-            dtpTanggalLahir.Value = DateTime.Now;
-            rbLaki.Checked = true;
-            lblStatus.Text = "Menunggu Input...";
-            lblStatus.ForeColor = Color.Gray;
+            DialogResult dialog = MessageBox.Show("Yakin ingin membatalkan dan keluar?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (dialog == DialogResult.Yes)
+            {
+                this.Close();
+            }
         }
-
-        private void RefreshDataGridView()
-        {
-            dgvSiswa.DataSource = null;
-            dgvSiswa.DataSource = daftarSiswa;
-        }
-    }
-
-    public class Siswa
-    {
-        public string NISN { get; set; }
-        public string Nama { get; set; }
-        public string TempatLahir { get; set; }
-        public DateTime TanggalLahir { get; set; }
-        public string JenisKelamin { get; set; }
-        public string Alamat { get; set; }
-        public string Telepon { get; set; }
-        public string Email { get; set; }
     }
 }
